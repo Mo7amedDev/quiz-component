@@ -1,1 +1,1 @@
-export {MyCalendar} from './components/MyCalendar'
+export { Quiz } from "./components/quiz/Quiz";

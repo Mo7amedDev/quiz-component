@@ -21,7 +21,7 @@ export default defineConfig({
     lib: {
       entry: path.resolve(__dirname, "src/index.ts"),
       name: "MyUILibrary4",
-      fileName: (format) => `my-ui-lib4.${format}.js`,
+      fileName: (format) => `quiz-component.${format}.js`,
       formats: ["es", "cjs", "umd"], // include UMD if you need it
     },
     rollupOptions: {
