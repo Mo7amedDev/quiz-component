@@ -1,0 +1,174 @@
+steps to create library component in vite:
+1- npm create vite@latest my-lib-name --template react-ts
+2- cd my-lib-name
+3- npm install -D tailwindcss@3 postcss autoprefixer vite-plugin-dts 
+4- npx tailwindcss init -p
+
+tailwind.config.js
+=======================
+ /** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+};
+
+src/index.css
+====================
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Your custom styles here */
+tsconfig.json
+================
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "lib": ["DOM", "DOM.Iterable", "ESNext"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "moduleResolution": "Node",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src"]
+}
+
+vite.config.ts
+======================
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import dts from "vite-plugin-dts"; // ← import the plugin
+import path from "path";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    dts({
+      insertTypesEntry: true, // adds entry in package.json for types
+      outDir: "dist/types",   // folder where .d.ts files go
+      copyDtsFiles: true,     // copy non-generated .d.ts files
+    }),
+  ],
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "src"),
+    },
+  },
+  build: {
+    lib: {
+      entry: path.resolve(__dirname, "src/index.ts"),
+      name: "MyUILibrary",
+      fileName: (format) => `my-ui-library3.${format}.js`,
+      formats: ["es", "cjs", "umd"], // include UMD if you need it
+    },
+    rollupOptions: {
+      external: [
+        "react",
+        "react-dom",
+        "tailwindcss",
+        "framer-motion",
+        "lucide-react",
+      ],
+      output: {
+        globals: {
+          react: "React",
+          "react-dom": "ReactDOM",
+          "framer-motion": "framerMotion",
+          "lucide-react": "lucideReact",
+        },
+      },
+    },
+  },
+});
+
+create /src/index.ts:
+export {MyUi} from './components/MyUi'
+
+
+npx shadcn@latest init
+npm install framer-motion
+npm install clsx tailwind-merge
+npm install -P lucide-react framer-motion
+
+
+
+package json look like this :
+{
+  "name": "my-ui-library3",
+  "version": "1.0.3",
+  "main": "./dist/my-ui-library3.cjs.js",
+  "module": "./dist/my-ui-library3.es.js",
+  "types": "./dist/types/index.d.ts",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/my-ui-library3.es.js",
+      "require": "./dist/my-ui-library3.cjs.js"
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "peerDependencies": {
+    "clsx": "^2.1.1",
+    "framer-motion": ">=10",
+    "react": ">=18",
+    "react-dom": ">=18",
+    "tailwindcss": ">=3",
+    "@radix-ui/react-slot": "^1.2.4",
+    "class-variance-authority": "^0.7.1",
+    "lucide-react": "^0.555.0",
+    "tailwind-merge": "^3.4.0",
+    "tailwindcss-animate": "^1.0.7"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.5",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "autoprefixer": "^10.4.22",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "framer-motion": "^12.23.25",
+    "globals": "^16.5.0",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.18",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.4",
+    "vite": "^7.2.4",
+    "vite-plugin-dts": "^4.5.4"
+  }
+}
+
+dont forgot to changr the name in the pckage json and on the vit.config.ts :fileName: (format) => `my-ui-lib4.${format}.js`,
+
+npm version patch
+npm run build
+npm publish --access public 
+
+things that should not bundle -------> use it in peerDependencies
